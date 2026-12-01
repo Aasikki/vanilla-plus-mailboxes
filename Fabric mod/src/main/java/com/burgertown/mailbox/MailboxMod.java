@@ -114,8 +114,11 @@ public class MailboxMod implements ModInitializer {
 	public void onInitialize() {
 		PayloadTypeRegistry.clientboundPlay().register(HandshakePayload.TYPE, HandshakePayload.CODEC);
 
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-			ServerPlayNetworking.send(handler.getPlayer(), new HandshakePayload()));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			if (ServerPlayNetworking.canSend(handler, HandshakePayload.TYPE)) {
+				ServerPlayNetworking.send(handler.getPlayer(), new HandshakePayload());
+			}
+		});
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS)
 			.register(output -> MAILBOX_ITEMS.forEach(output::accept));

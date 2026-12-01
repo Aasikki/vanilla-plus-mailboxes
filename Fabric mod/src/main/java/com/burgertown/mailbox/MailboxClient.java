@@ -21,7 +21,8 @@ public class MailboxClient implements ClientModInitializer {
 
 		ClientPlayNetworking.registerGlobalReceiver(HandshakePayload.TYPE, (payload, context) -> MailboxSupport.setServerHasMod(true));
 
-		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> MailboxSupport.setServerHasMod(false));
+		// Reset when the connection starts rather than on join, so a handshake that arrives first isn't wiped out.
+		ClientPlayConnectionEvents.INIT.register((handler, client) -> MailboxSupport.setServerHasMod(false));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> MailboxSupport.setServerHasMod(false));
 
 		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {

@@ -2,8 +2,15 @@ package com.burgertown.mailbox.client;
 
 import com.burgertown.mailbox.AnimationState;
 import com.google.gson.JsonObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 final class MailboxAnimation {
+	private static final Logger LOGGER = LoggerFactory.getLogger(MailboxAnimation.class);
+	private static final float OPEN_ANGLE = 90F;
+
+	private static boolean loaded;
+	// Null when the animation file is missing or malformed. The door and flag then snap to their end positions.
 	private static AnimationClip doorOpen;
 	private static AnimationClip doorClose;
 	private static AnimationClip flagUp;
@@ -14,11 +21,17 @@ final class MailboxAnimation {
 
 	static float door(AnimationState state, boolean open, double nowSeconds) {
 		load();
+		if (doorOpen == null || doorClose == null) {
+			return open ? OPEN_ANGLE : 0F;
+		}
 		return advance(state, doorOpen, doorClose, open, nowSeconds);
 	}
 
 	static float flag(AnimationState state, boolean raised, double nowSeconds) {
 		load();
+		if (flagUp == null || flagDown == null) {
+			return raised ? OPEN_ANGLE : 0F;
+		}
 		return advance(state, flagUp, flagDown, raised, nowSeconds);
 	}
 
@@ -55,13 +68,26 @@ final class MailboxAnimation {
 	}
 
 	private static synchronized void load() {
-		if (doorOpen != null) {
+		if (loaded) {
 			return;
 		}
-		JsonObject animations = MailboxResources.readJson("animations/mailbox_animation.json").getAsJsonObject("animations");
-		doorOpen = AnimationClip.parse(animations.getAsJsonObject("open"), "door");
-		doorClose = AnimationClip.parse(animations.getAsJsonObject("close"), "door");
-		flagUp = AnimationClip.parse(animations.getAsJsonObject("flag_up"), "flag");
-		flagDown = AnimationClip.parse(animations.getAsJsonObject("flag_down"), "flag");
+		loaded = true;
+		try {
+			JsonObject root = MailboxResources.readJsonOrNull("animations/mailbox_animation.json");
+			if (root == null) {
+				return;
+			}
+			JsonObject animations = root.getAsJsonObject("animations");
+			doorOpen = AnimationClip.parse(animations.getAsJsonObject("open"), "door");
+			doorClose = AnimationClip.parse(animations.getAsJsonObject("close"), "door");
+			flagUp = AnimationClip.parse(animations.getAsJsonObject("flag_up"), "flag");
+			flagDown = AnimationClip.parse(animations.getAsJsonObject("flag_down"), "flag");
+		} catch (RuntimeException e) {
+			LOGGER.error("Mailbox animation file is malformed, the door and flag will not animate", e);
+			doorOpen = null;
+			doorClose = null;
+			flagUp = null;
+			flagDown = null;
+		}
 	}
 }

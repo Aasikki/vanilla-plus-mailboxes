@@ -3,6 +3,8 @@ package com.burgertown.mailbox.client;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,9 +14,24 @@ import java.util.Map;
 // then the texture key from the model (for example 0 or 1) so the caller can pick the texture at draw time.
 // UVs are stored as 0-1 fractions of the texture, so they can be mapped onto any atlas sprite.
 final class ModelQuads {
+	private static final Logger LOGGER = LoggerFactory.getLogger(ModelQuads.class);
 	static final int QUAD_SIZE = 24;
 
 	private ModelQuads() {
+	}
+
+	// Returns no quads (and logs) if the model is missing or malformed, so a bad resource pack can't crash rendering.
+	static List<float[]> load(String path) {
+		JsonObject root = MailboxResources.readJsonOrNull(path);
+		if (root == null) {
+			return List.of();
+		}
+		try {
+			return build(root);
+		} catch (RuntimeException e) {
+			LOGGER.error("Mailbox model is malformed, it will not be drawn: {}", path, e);
+			return List.of();
+		}
 	}
 
 	static List<float[]> build(JsonObject root) {

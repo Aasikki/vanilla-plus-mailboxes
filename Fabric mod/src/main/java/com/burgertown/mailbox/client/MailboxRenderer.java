@@ -33,8 +33,10 @@ public class MailboxRenderer implements BlockEntityRenderer<MailboxBlockEntity, 
 	@Override
 	public void extractRenderState(MailboxBlockEntity blockEntity, MailboxRenderState state, float partialTick, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
 		BlockEntityRenderState.extractBase(blockEntity, state, breakProgress);
+		if (!(blockEntity.getBlockState().getBlock() instanceof MailboxBlock block)) {
+			return;
+		}
 		state.facingYaw = yaw(blockEntity.getBlockState().getValue(MailboxBlock.FACING));
-		MailboxBlock block = (MailboxBlock) blockEntity.getBlockState().getBlock();
 		state.woodTexture = "block/" + block.wood() + "_planks";
 		state.metalTexture = block.metalTexture();
 		double now = System.nanoTime() / 1_000_000_000D;
