@@ -18,7 +18,7 @@ final class MailboxFlagModel {
 	}
 
 	static synchronized void emit(PoseStack.Pose pose, VertexConsumer consumer, int light, String model) {
-		List<float[]> quads = CACHE.computeIfAbsent(model, key -> ModelQuads.build(MailboxResources.readJson(key)));
+		List<float[]> quads = CACHE.computeIfAbsent(model, ModelQuads::load);
 		for (float[] quad : quads) {
 			float nx = quad[20];
 			float ny = quad[21];

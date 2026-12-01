@@ -20,7 +20,7 @@ final class MailboxDoorModel {
 	// Sprites are looked up on every draw, so the door keeps working after resource pack changes.
 	static synchronized void emit(PoseStack.Pose pose, VertexConsumer consumer, int light, String woodTexture, String metalTexture) {
 		if (quads == null) {
-			quads = ModelQuads.build(MailboxResources.readJson("models/block/mailbox_door.json"));
+			quads = ModelQuads.load("models/block/mailbox_door.json");
 		}
 		TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
 		TextureAtlasSprite wood = atlas.getSprite(Identifier.withDefaultNamespace(woodTexture));

@@ -29,12 +29,17 @@ import java.util.Set;
 public class MailboxBlockEntity extends BaseContainerBlockEntity {
 	// Hopper-sized inventory: 5 slots, noticeably smaller than a chest.
 	private static final int SLOTS = 5;
+	// Block event types used to tell clients the open count and the flag state.
+	public static final int EVENT_OPEN_COUNT = 1;
+	public static final int EVENT_FLAG = 2;
 
 	private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
 	// Players with the menu open. Spectators are never added, so they don't open the door or change the flag.
 	private final Set<ContainerUser> openers = new HashSet<>();
 	private int openCount;
 	private boolean flagRaised;
+	// Whether the mailbox held items when neighbours were last updated.
+	private boolean hadItems;
 	public final AnimationState doorState = new AnimationState();
 	public final AnimationState flagState = new AnimationState();
 
@@ -88,6 +93,7 @@ public class MailboxBlockEntity extends BaseContainerBlockEntity {
 		this.items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
 		ContainerHelper.loadAllItems(input, this.items);
 		this.flagRaised = input.getBooleanOr("FlagRaised", false);
+		this.hadItems = this.hasItems();
 	}
 
 	@Override
@@ -129,11 +135,13 @@ public class MailboxBlockEntity extends BaseContainerBlockEntity {
 		}
 	}
 
-	// Sends the open count and flag state to clients: (openCount << 1) | flagBit.
+	// Sends the open count (event 1) and the flag state (event 2) to clients. Each is a single byte on the wire,
+	// so the count is capped at 255. Clients only need to know whether anyone has it open.
 	private void signalOpenCount() {
 		if (this.level != null && !this.level.isClientSide()) {
-			int data = (this.openCount << 1) | (this.flagRaised ? 1 : 0);
-			this.level.blockEvent(this.worldPosition, this.getBlockState().getBlock(), 1, data);
+			var block = this.getBlockState().getBlock();
+			this.level.blockEvent(this.worldPosition, block, EVENT_OPEN_COUNT, Math.min(this.openCount, 255));
+			this.level.blockEvent(this.worldPosition, block, EVENT_FLAG, this.flagRaised ? 1 : 0);
 		}
 	}
 
@@ -146,8 +154,11 @@ public class MailboxBlockEntity extends BaseContainerBlockEntity {
 		return taken;
 	}
 
-	public void setOpenStateFromServer(int openCount, boolean flagRaised) {
+	public void setOpenCountFromServer(int openCount) {
 		this.openCount = openCount;
+	}
+
+	public void setFlagFromServer(boolean flagRaised) {
 		this.flagRaised = flagRaised;
 	}
 
@@ -171,6 +182,14 @@ public class MailboxBlockEntity extends BaseContainerBlockEntity {
 	@Override
 	public void setChanged() {
 		super.setChanged();
+		if (this.level != null && !this.level.isClientSide() && this.hasItems() != this.hadItems) {
+			this.refreshPower();
+		}
+	}
+
+	// Redstone output only depends on whether the mailbox holds items, so neighbours only need updating when that flips.
+	public void refreshPower() {
+		this.hadItems = this.hasItems();
 		if (this.level != null && !this.level.isClientSide()) {
 			this.level.updateNeighborsAt(this.worldPosition.below(), this.getBlockState().getBlock());
 			this.level.updateNeighborsAt(this.worldPosition, this.getBlockState().getBlock());

@@ -39,6 +39,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import org.jspecify.annotations.Nullable;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 public class MailboxBlock extends BaseEntityBlock {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	// Vanilla copper oxidation chance per random tick.
@@ -140,6 +143,7 @@ public class MailboxBlock extends BaseEntityBlock {
 		}
 		if (level.getBlockEntity(pos) instanceof MailboxBlockEntity replacement) {
 			replacement.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+			replacement.refreshPower();
 		} else {
 			Containers.dropContents(level, pos, items);
 		}
@@ -203,11 +207,15 @@ public class MailboxBlock extends BaseEntityBlock {
 	@Override
 	protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int type, int data) {
 		if (level.isClientSide() && level.getBlockEntity(pos) instanceof MailboxBlockEntity mailbox) {
-			boolean wasOpen = mailbox.isOpen();
-			mailbox.setOpenStateFromServer(data >>> 1, (data & 1) == 1);
-			if (wasOpen != mailbox.isOpen()) {
-				SoundEvent sound = mailbox.isOpen() ? MailboxMod.MAILBOX_OPEN : MailboxMod.MAILBOX_CLOSE;
-				level.playLocalSound(pos, sound, SoundSource.BLOCKS, 0.5F, 1F, false);
+			if (type == MailboxBlockEntity.EVENT_FLAG) {
+				mailbox.setFlagFromServer(data == 1);
+			} else if (type == MailboxBlockEntity.EVENT_OPEN_COUNT) {
+				boolean wasOpen = mailbox.isOpen();
+				mailbox.setOpenCountFromServer(data);
+				if (wasOpen != mailbox.isOpen()) {
+					SoundEvent sound = mailbox.isOpen() ? MailboxMod.MAILBOX_OPEN : MailboxMod.MAILBOX_CLOSE;
+					level.playLocalSound(pos, sound, SoundSource.BLOCKS, 0.5F, 1F, false);
+				}
 			}
 		}
 		return true;
@@ -215,18 +223,29 @@ public class MailboxBlock extends BaseEntityBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return getMailboxShape(state.getValue(FACING).getOpposite());
+		return SHAPES.get(state.getValue(FACING).getOpposite());
 	}
 
 	@Override
 	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return getMailboxShape(state.getValue(FACING).getOpposite());
+		return SHAPES.get(state.getValue(FACING).getOpposite());
 	}
 
 	// Hitbox from hitbox.json (Shaper export, converted from 0-1 to 0-16 units).
 	private static final double[][] MODEL_BOXES = {
 		{4, 0, 2, 12, 7.2, 14}, {4.8, 7.2, 2, 11.2, 8.8, 14}, {5.6, 8.8, 2, 10.4, 9.6, 14}, {6.4, 9.6, 2, 9.6, 10.4, 14}
 	};
+
+	// One shape per horizontal direction, built once instead of on every collision or raycast query.
+	private static final Map<Direction, VoxelShape> SHAPES = buildShapes();
+
+	private static Map<Direction, VoxelShape> buildShapes() {
+		Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
+		for (Direction facing : Direction.Plane.HORIZONTAL) {
+			shapes.put(facing, getMailboxShape(facing));
+		}
+		return shapes;
+	}
 
 	private static VoxelShape getMailboxShape(Direction facing) {
 		VoxelShape shape = Shapes.empty();
