@@ -5,12 +5,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +31,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -120,15 +124,24 @@ public class MailboxBlock extends BaseEntityBlock {
 		replaceBlock(level, pos, state, nextBlock);
 	}
 
-	// Swaps the block and carries the stored items over to the new block entity.
+	// Swaps the block and carries the whole block entity (items, lock, name, flag) over to the new one.
+	// If the new block entity doesn't appear, the items are dropped instead of being lost.
 	public static void replaceBlock(Level level, BlockPos pos, BlockState oldState, Block newBlock) {
-		NonNullList<ItemStack> saved = null;
+		CompoundTag saved = null;
+		NonNullList<ItemStack> items = null;
 		if (level.getBlockEntity(pos) instanceof MailboxBlockEntity mailbox) {
-			saved = mailbox.takeItems();
+			mailbox.closeOpenMenus();
+			saved = mailbox.saveWithFullMetadata(level.registryAccess());
+			items = mailbox.takeItems();
 		}
 		level.setBlockAndUpdate(pos, newBlock.defaultBlockState().setValue(FACING, oldState.getValue(FACING)));
-		if (saved != null && level.getBlockEntity(pos) instanceof MailboxBlockEntity mailbox) {
-			mailbox.restoreItems(saved);
+		if (saved == null) {
+			return;
+		}
+		if (level.getBlockEntity(pos) instanceof MailboxBlockEntity replacement) {
+			replacement.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+		} else {
+			Containers.dropContents(level, pos, items);
 		}
 	}
 
