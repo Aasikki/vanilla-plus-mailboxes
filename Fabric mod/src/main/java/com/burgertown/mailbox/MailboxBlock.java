@@ -129,7 +129,8 @@ public class MailboxBlock extends BaseEntityBlock {
 
 	// Swaps the block and carries the whole block entity (items, lock, name, flag) over to the new one.
 	// If the new block entity doesn't appear, the items are dropped instead of being lost.
-	public static void replaceBlock(Level level, BlockPos pos, BlockState oldState, Block newBlock) {
+	// Returns false if the block didn't change (for example, another mod cancelled the change).
+	public static boolean replaceBlock(Level level, BlockPos pos, BlockState oldState, Block newBlock) {
 		CompoundTag saved = null;
 		NonNullList<ItemStack> items = null;
 		if (level.getBlockEntity(pos) instanceof MailboxBlockEntity mailbox) {
@@ -138,15 +139,22 @@ public class MailboxBlock extends BaseEntityBlock {
 			items = mailbox.takeItems();
 		}
 		level.setBlockAndUpdate(pos, newBlock.defaultBlockState().setValue(FACING, oldState.getValue(FACING)));
-		if (saved == null) {
-			return;
+		if (!level.getBlockState(pos).is(newBlock)) {
+			// The change was cancelled, so give the items back to the original mailbox.
+			if (saved != null && level.getBlockEntity(pos) instanceof MailboxBlockEntity original) {
+				original.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+			}
+			return false;
 		}
-		if (level.getBlockEntity(pos) instanceof MailboxBlockEntity replacement) {
-			replacement.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
-			replacement.refreshPower();
-		} else {
-			Containers.dropContents(level, pos, items);
+		if (saved != null) {
+			if (level.getBlockEntity(pos) instanceof MailboxBlockEntity replacement) {
+				replacement.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+				replacement.refreshPower();
+			} else {
+				Containers.dropContents(level, pos, items);
+			}
 		}
+		return true;
 	}
 
 	private String nextOxidation() {
