@@ -8,10 +8,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.HopperMenu;
@@ -20,11 +22,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 public class MailboxBlockEntity extends BaseContainerBlockEntity {
 	// Hopper-sized inventory: 5 slots, noticeably smaller than a chest.
 	private static final int SLOTS = 5;
 
 	private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+	// Players with the menu open. Spectators are never added, so they don't open the door or change the flag.
+	private final Set<ContainerUser> openers = new HashSet<>();
 	private int openCount;
 	private boolean flagRaised;
 	public final AnimationState doorState = new AnimationState();
@@ -84,19 +92,41 @@ public class MailboxBlockEntity extends BaseContainerBlockEntity {
 
 	@Override
 	public void startOpen(ContainerUser user) {
-		this.openCount++;
-		this.signalOpenCount();
+		if (isSpectator(user)) {
+			return;
+		}
+		this.openers.add(user);
+		this.updateOpenCount();
 	}
 
 	@Override
 	public void stopOpen(ContainerUser user) {
-		this.openCount = Math.max(0, this.openCount - 1);
+		if (this.openers.remove(user)) {
+			this.updateOpenCount();
+		}
+	}
+
+	private void updateOpenCount() {
+		this.openCount = this.openers.size();
 		if (this.openCount == 0) {
 			// The flag only changes when the mailbox is closed.
 			this.flagRaised = this.hasItems();
 			this.setChanged();
 		}
 		this.signalOpenCount();
+	}
+
+	private static boolean isSpectator(ContainerUser user) {
+		return user.getLivingEntity() instanceof Player player && player.isSpectator();
+	}
+
+	// Closes every open menu. Used before the block is swapped so no player keeps a stale reference.
+	public void closeOpenMenus() {
+		for (ContainerUser user : List.copyOf(this.openers)) {
+			if (user.getLivingEntity() instanceof ServerPlayer player) {
+				player.closeContainer();
+			}
+		}
 	}
 
 	// Sends the open count and flag state to clients: (openCount << 1) | flagBit.
@@ -114,12 +144,6 @@ public class MailboxBlockEntity extends BaseContainerBlockEntity {
 		}
 		this.items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
 		return taken;
-	}
-
-	public void restoreItems(NonNullList<ItemStack> saved) {
-		this.items = saved;
-		this.flagRaised = this.hasItems();
-		this.setChanged();
 	}
 
 	public void setOpenStateFromServer(int openCount, boolean flagRaised) {
@@ -153,9 +177,13 @@ public class MailboxBlockEntity extends BaseContainerBlockEntity {
 		}
 	}
 
+	// Clients only need the flag state for rendering. Items, the lock, and the custom name stay on the server,
+	// so they aren't sent to every player in range with each chunk.
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		return this.saveWithoutMetadata(registries);
+		CompoundTag tag = new CompoundTag();
+		tag.putBoolean("FlagRaised", this.flagRaised);
+		return tag;
 	}
 
 	@Override

@@ -130,6 +130,9 @@ public class MailboxMod implements ModInitializer {
 			if (!(state.getBlock() instanceof MailboxBlock block)) {
 				return InteractionResult.PASS;
 			}
+			if (player.isSpectator() || !player.mayBuild()) {
+				return InteractionResult.PASS;
+			}
 			if (player.isShiftKeyDown() && stack.is(Items.HONEYCOMB) && COPPER_STAGES.contains(block.metal())) {
 				MailboxBlock.replaceBlock(world, pos, state, variantBlock(block.wood(), "waxed_" + block.metal()));
 				if (!player.getAbilities().instabuild) {
