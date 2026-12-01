@@ -137,7 +137,9 @@ public class MailboxMod implements ModInitializer {
 				return InteractionResult.PASS;
 			}
 			if (player.isShiftKeyDown() && stack.is(Items.HONEYCOMB) && COPPER_STAGES.contains(block.metal())) {
-				MailboxBlock.replaceBlock(world, pos, state, variantBlock(block.wood(), "waxed_" + block.metal()));
+				if (!MailboxBlock.replaceBlock(world, pos, state, variantBlock(block.wood(), "waxed_" + block.metal()))) {
+					return InteractionResult.PASS;
+				}
 				if (!player.getAbilities().instabuild) {
 					stack.shrink(1);
 				}
@@ -146,14 +148,18 @@ public class MailboxMod implements ModInitializer {
 				return InteractionResult.SUCCESS;
 			}
 			if (player.isShiftKeyDown() && stack.is(item -> item.is(ItemTags.AXES)) && block.metal().startsWith("waxed_")) {
-				MailboxBlock.replaceBlock(world, pos, state, variantBlock(block.wood(), block.metal().substring("waxed_".length())));
+				if (!MailboxBlock.replaceBlock(world, pos, state, variantBlock(block.wood(), block.metal().substring("waxed_".length())))) {
+					return InteractionResult.PASS;
+				}
 				stack.hurtAndBreak(1, player, hand);
 				world.levelEvent(3004, pos, 0);
 				world.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1F, 1F);
 				return InteractionResult.SUCCESS;
 			}
 			if (player.isShiftKeyDown() && stack.is(item -> item.is(ItemTags.AXES)) && SCRAPE_STEPS.containsKey(block.metal())) {
-				MailboxBlock.replaceBlock(world, pos, state, variantBlock(block.wood(), SCRAPE_STEPS.get(block.metal())));
+				if (!MailboxBlock.replaceBlock(world, pos, state, variantBlock(block.wood(), SCRAPE_STEPS.get(block.metal())))) {
+					return InteractionResult.PASS;
+				}
 				stack.hurtAndBreak(1, player, hand);
 				world.levelEvent(3005, pos, 0);
 				world.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1F, 1F);
