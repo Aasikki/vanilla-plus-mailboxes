@@ -1,7 +1,7 @@
 package com.burgertown.mailbox;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -199,7 +199,7 @@ public class MailboxBlockEntity extends BaseContainerBlockEntity {
 	// Clients only need the flag state for rendering. Items, the lock, and the custom name stay on the server,
 	// so they aren't sent to every player in range with each chunk.
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		CompoundTag tag = new CompoundTag();
 		tag.putBoolean("FlagRaised", this.flagRaised);
 		return tag;

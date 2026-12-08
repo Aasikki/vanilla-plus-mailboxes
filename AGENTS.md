@@ -6,10 +6,10 @@
 - Build module: `Fabric mod/`; run Gradle commands from the repository root or that module.
 - Java source target: Java 25.
 ## Versions and build
-- Minecraft: `26.3`
+- Minecraft: `26.4-rc-2`
 - Fabric Loader: `0.20.1`
-- Fabric API: `0.166.2+26.3`
-- Loom: `1.20.0-alpha.31`
+- Fabric API: `0.169.2+26.4`
+- Loom: `1.20.0-alpha.37`
 - Exact build command from the repository root: `cd "Fabric mod"; .\gradlew.bat build`
 - The Gradle Wrapper and generated outputs live in `Fabric mod/`; use `gradlew.bat`, not a system Gradle installation.
 ## Registries and entry points
@@ -30,7 +30,7 @@
 - `MailboxDoorItemRenderer.java`: special mailbox door item rendering.
 - `MailboxResources.java`: guarded JSON/resource loading for rendering.
 ## Mixins and scripts
-- Mixins: `BlockBehaviourMixin.java`, `ConnectionMixin.java`, `RedstoneWireBlockMixin.java`.
+- Mixins: `BlockBehaviourMixin.java`, `ConnectionMixin.java`, `MailboxBlockEntityRenderersMixin.java`, `MailboxSpecialModelRenderersMixin.java`, `RedstoneWireBlockMixin.java`.
 - Script: `Fabric mod/scripts/generate-variants.ps1`.
 
 ## Mod resources
