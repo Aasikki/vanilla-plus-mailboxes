@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "vanilla_plus_mailboxes",
-	"version": "1.0.0",
+	"version": "${version}",
 	"name": "Vanilla+ Mailboxes",
 	"description": "Wooden mailbox block that sits on fences and walls and works like a small chest.",
 	"authors": [],

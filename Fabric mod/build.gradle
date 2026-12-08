@@ -7,7 +7,7 @@ version = project.version
 group = project.group
 
 base {
-	archivesName = project.archives_base_name
+	archivesName = "${project.archives_base_name}-${project.mod_loader}-v${project.version}+mc${project.minecraft_version}"
 }
 
 repositories {

@@ -1,6 +1,6 @@
 # Vanilla+ Mailboxes
 
-A Fabric mod for Minecraft 26.3 that adds a wooden mailbox block. It sits on top of fences and walls, works like a small chest, and opens with an animated door and flag.
+A Fabric mod for Minecraft 26.4-rc-2 that adds a wooden mailbox block. It sits on top of fences and walls, works like a small chest, and opens with an animated door and flag.
 
 All code in this repo is ai generated. 3D-models, UV-maps, animations and sound effects were all handcrafted by a human.
 
@@ -17,9 +17,9 @@ All code in this repo is ai generated. 3D-models, UV-maps, animations and sound 
 
 ## Requirements
 
-- Minecraft 26.3
+- Minecraft 26.4-rc-2
 - Fabric Loader 0.20.1 or newer
-- Fabric API 0.166.2+26.3 or newer
+- Fabric API 0.169.2+26.4 or newer
 
 Install on the server and on every client that joins it. Clients that join a server without the mod see a message and can't use mailboxes there.
 
@@ -36,14 +36,11 @@ The jar appears in `Fabric mod/build/libs/`.
 
 ## Releases
 
-Publishing a GitHub release builds the jar automatically (`.github/workflows/release.yml`) and attaches it to the release. The release name sets the version and must look like:
+Publishing a GitHub release builds the jar automatically (`.github/workflows/release.yml`) and attaches it to the release. The release can have any name; the mod version, loader, and Minecraft version come from `Fabric mod/gradle.properties`.
 
-- `v1.0.0 (Minecraft 26.3)`
-- `v1.0.0-beta4 (Minecraft 26.3)`
+The attached jar is named using `modname-modloader-vmodversion+mcminecraftversion`, for example `VanillaPlusMailboxes-fabric-v1.0.1+mc26.4-rc-2.jar`.
 
-The Minecraft version in the name must match `minecraft_version` in `Fabric mod/gradle.properties`, or the build fails. The attached jar is named `VanillaPlusMailboxes-fabric-mc26.3-<version>.jar`.
-
-To test the build without publishing a release, run the "Build release jar" workflow manually from the Actions tab and enter a release name. The jar is then available as a workflow artifact.
+To test the build without publishing a release, run the "Build release jar" workflow manually from the Actions tab and enter any release name. The jar is then available as a workflow artifact.
 
 ## Repository layout
 
