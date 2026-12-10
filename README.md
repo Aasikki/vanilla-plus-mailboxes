@@ -38,7 +38,7 @@ The jar appears in `Fabric mod/build/libs/`.
 
 Publishing a GitHub release builds the jar automatically (`.github/workflows/release.yml`) and attaches it to the release. The release can have any name; the mod version, loader, and Minecraft version come from `Fabric mod/gradle.properties`.
 
-The attached jar is named using `modname-modloader-vmodversion+mcminecraftversion`, for example `VanillaPlusMailboxes-fabric-v1.0.2+mc26.4.jar`.
+The attached jar is named using `modname-modloader-vmodversion+mcminecraftversion`, for example `VanillaPlusMailboxes-fabric-v1.0.1+mc26.4.jar`.
 
 To test the build without publishing a release, run the "Build release jar" workflow manually from the Actions tab and enter any release name. The jar is then available as a workflow artifact.
 
