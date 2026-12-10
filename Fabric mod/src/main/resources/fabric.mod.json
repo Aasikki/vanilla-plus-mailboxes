@@ -1,9 +1,10 @@
 {
 	"schemaVersion": 1,
 	"id": "vanilla_plus_mailboxes",
-	"version": "1.0.0",
+	"version": "${version}",
 	"name": "Vanilla+ Mailboxes",
 	"description": "Wooden mailbox block that sits on fences and walls and works like a small chest.",
+	"icon": "assets/vanilla_plus_mailboxes/icon.png",
 	"authors": [],
 	"license": "LGPL-3.0-or-later",
 	"environment": "*",
@@ -21,7 +22,7 @@
 	},
 	"depends": {
 		"fabricloader": ">=0.16.0",
-		"minecraft": "~26.3",
+		"minecraft": ">=26.4",
 		"java": ">=25",
 		"fabric-api": "*"
 	}

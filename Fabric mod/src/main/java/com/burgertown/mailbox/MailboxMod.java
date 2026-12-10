@@ -20,8 +20,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
@@ -75,7 +75,7 @@ public class MailboxMod implements ModInitializer {
 					new MailboxBlock(BlockBehaviour.Properties.of()
 						.setId(blockKey)
 						.strength(2.5F)
-						.sound(SoundType.WOOD)
+						.sound(BlockSoundSets.WOOD)
 						.noOcclusion(), wood, metal, textureFor(metal))
 				);
 				Item item = Registry.register(

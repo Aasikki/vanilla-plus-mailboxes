@@ -7,7 +7,7 @@ version = project.version
 group = project.group
 
 base {
-	archivesName = project.archives_base_name
+	archivesName = "${project.archives_base_name}-${project.mod_loader}"
 }
 
 repositories {
@@ -39,6 +39,7 @@ java {
 }
 
 jar {
+	archiveVersion = "v${project.version}+mc${project.minecraft_version}"
 	inputs.property "archivesName", project.base.archivesName
 }
 

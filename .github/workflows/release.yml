@@ -4,11 +4,6 @@ on:
   release:
     types: [published]
   workflow_dispatch:
-    inputs:
-      release_name:
-        description: 'Release name to build, e.g. "v1.0.0 (Minecraft 26.3)"'
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -25,29 +20,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Read version from release name
+      - name: Read build metadata
         id: meta
-        env:
-          RELEASE_NAME: ${{ github.event.release.name || inputs.release_name }}
-        working-directory: .
         run: |
-          if [[ "$RELEASE_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?)\ \(Minecraft\ ([0-9]+\.[0-9]+(\.[0-9]+)?)\)$ ]]; then
-            echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
-            echo "minecraft=${BASH_REMATCH[3]}" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error::Release name must look like 'v1.0.0 (Minecraft 26.3)' or 'v1.0.0-beta4 (Minecraft 26.3)'. Got: $RELEASE_NAME"
-            exit 1
-          fi
-
-      - name: Check Minecraft version matches gradle.properties
-        env:
-          MINECRAFT: ${{ steps.meta.outputs.minecraft }}
-        run: |
-          expected=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
-          if [[ "$MINECRAFT" != "$expected" ]]; then
-            echo "::error::Release says Minecraft $MINECRAFT but gradle.properties has $expected"
-            exit 1
-          fi
+          version=$(grep '^version=' gradle.properties | cut -d= -f2)
+          loader=$(grep '^mod_loader=' gradle.properties | cut -d= -f2)
+          minecraft=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          base=$(grep '^archives_base_name=' gradle.properties | cut -d= -f2)
+          jar="build/libs/${base}-${loader}-v${version}+mc${minecraft}.jar"
+          echo "path=$jar" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$jar")" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
@@ -55,38 +37,30 @@ jobs:
           java-version: '25'
 
       - name: Build jar
-        env:
-          VERSION: ${{ steps.meta.outputs.version }}
         run: |
           chmod +x gradlew
-          ./gradlew build --no-daemon -Pversion="$VERSION"
+          ./gradlew build --no-daemon
 
       - name: Locate jar
-        id: jar
         env:
-          VERSION: ${{ steps.meta.outputs.version }}
+          JAR: ${{ steps.meta.outputs.path }}
         run: |
-          base=$(grep '^archives_base_name=' gradle.properties | cut -d= -f2)
-          jar="build/libs/${base}-${VERSION}.jar"
-          if [[ ! -f "$jar" ]]; then
-            echo "::error::Expected $jar but it was not built"
+          if [[ ! -f "$JAR" ]]; then
+            echo "::error::Expected $JAR but it was not built"
             ls build/libs
             exit 1
           fi
-          echo "path=$jar" >> "$GITHUB_OUTPUT"
-          echo "name=$(basename "$jar")" >> "$GITHUB_OUTPUT"
 
       - name: Attach jar to release
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-          JAR: ${{ steps.jar.outputs.path }}
+          JAR: ${{ steps.meta.outputs.path }}
         run: gh release upload "$TAG" "$JAR" --clobber
 
       - name: Upload jar as workflow artifact
-        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: ${{ steps.jar.outputs.name }}
-          path: Fabric mod/${{ steps.jar.outputs.path }}
+          name: ${{ steps.meta.outputs.name }}
+          path: Fabric mod/${{ steps.meta.outputs.path }}
