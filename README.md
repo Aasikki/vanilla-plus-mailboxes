@@ -1,6 +1,6 @@
 # Vanilla+ Mailboxes
 
-A Fabric mod for Minecraft 26.4-rc-2 that adds a wooden mailbox block. It sits on top of fences and walls, works like a small chest, and opens with an animated door and flag.
+A Fabric mod for Minecraft 26.4 that adds a wooden mailbox block. It sits on top of fences and walls, works like a small chest, and opens with an animated door and flag.
 
 All code in this repo is ai generated. 3D-models, UV-maps, animations and sound effects were all handcrafted by a human.
 
@@ -17,7 +17,7 @@ All code in this repo is ai generated. 3D-models, UV-maps, animations and sound 
 
 ## Requirements
 
-- Minecraft 26.4-rc-2
+- Minecraft 26.4
 - Fabric Loader 0.20.1 or newer
 - Fabric API 0.169.2+26.4 or newer
 
@@ -38,7 +38,7 @@ The jar appears in `Fabric mod/build/libs/`.
 
 Publishing a GitHub release builds the jar automatically (`.github/workflows/release.yml`) and attaches it to the release. The release can have any name; the mod version, loader, and Minecraft version come from `Fabric mod/gradle.properties`.
 
-The attached jar is named using `modname-modloader-vmodversion+mcminecraftversion`, for example `VanillaPlusMailboxes-fabric-v1.0.1+mc26.4-rc-2.jar`.
+The attached jar is named using `modname-modloader-vmodversion+mcminecraftversion`, for example `VanillaPlusMailboxes-fabric-v1.0.2+mc26.4.jar`.
 
 To test the build without publishing a release, run the "Build release jar" workflow manually from the Actions tab and enter any release name. The jar is then available as a workflow artifact.
 

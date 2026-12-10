@@ -6,7 +6,7 @@
 - Build module: `Fabric mod/`; run Gradle commands from the repository root or that module.
 - Java source target: Java 25.
 ## Versions and build
-- Minecraft: `26.4-rc-2`
+- Minecraft: `26.4`
 - Fabric Loader: `0.20.1`
 - Fabric API: `0.169.2+26.4`
 - Loom: `1.20.0-alpha.37`
