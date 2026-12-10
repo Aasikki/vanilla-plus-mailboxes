@@ -30,6 +30,8 @@ jobs:
           jar="build/libs/${base}-${loader}-v${version}+mc${minecraft}.jar"
           echo "path=$jar" >> "$GITHUB_OUTPUT"
           echo "name=$(basename "$jar")" >> "$GITHUB_OUTPUT"
+          echo "version=v${version}+mc${minecraft}" >> "$GITHUB_OUTPUT"
+          echo "game_version=${minecraft}.x" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
@@ -58,6 +60,25 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
           JAR: ${{ steps.meta.outputs.path }}
         run: gh release upload "$TAG" "$JAR" --clobber
+
+      - name: Publish to Modrinth
+        if: github.event_name == 'release'
+        uses: cloudnode-pro/modrinth-publish@b9509165154967230d3a8f4fab4dd56fc533a30d # v2.5.3
+        with:
+          token: ${{ secrets.MODRINTH_PUBLISH_PAT }}
+          project: MCpXSCWp
+          version: ${{ steps.meta.outputs.version }}
+          loaders: fabric
+          game-versions: ${{ steps.meta.outputs.game_version }}
+          files: https://github.com/${{ github.repository }}/releases/download/${{ github.event.release.tag_name }}/${{ steps.meta.outputs.name }}
+          environment: client_and_server
+          name: ${{ github.event.release.name }}
+          changelog: ${{ github.event.release.body }}
+          dependencies: |-
+            [{
+              "project_id": "P7dR8mSH",
+              "dependency_type": "required"
+            }]
 
       - name: Upload jar as workflow artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
